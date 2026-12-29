@@ -171,7 +171,7 @@ function onXRFrame(time,frame){
   for(const view of pose.views){
     const viewport=activeLayer.getViewport(view);gl.viewport(viewport.x,viewport.y,viewport.width,viewport.height);
     const vp=multiply(view.projectionMatrix,view.transform.inverse.matrix),eye=positionOf(view.transform.matrix);
-    renderer.district(vp,model,eye,details);
+    renderer.district(vp,model,eye,details,experience.mode);
     if(experience.mode==='fly'&&experience.settings.vignette&&!ui.visible)renderer.comfort(experience.motion);
     renderer.drawControllers(vp);ui.draw(vp,model,eye,controllers,latestHead,time);
   }
@@ -195,7 +195,7 @@ function desktopFrame(time){
   const near=experience.mode==='fly'?.06:.01,far=experience.mode==='fly'?2500:Math.max(24,experience.span*uniformScale(model)*4+Math.hypot(model[12],model[13],model[14]));
   const vp=multiply(perspective(Math.PI*72/180,w/h,near,far),inverse(head));
   renderer.begin();renderer.gl.viewport(0,0,w,h);const details=renderer.selectDetails(model,eye,experience.settings.quality);
-  renderer.district(vp,model,eye,details);ui.drawLabels(vp,model,eye);updateStats(time);
+  renderer.district(vp,model,eye,details,experience.mode);ui.drawLabels(vp,model,eye);updateStats(time);
 }
 function bindEvents(){
   $('fly-button').addEventListener('click',()=>setMode('fly'));$('bird-button').addEventListener('click',()=>setMode('bird'));

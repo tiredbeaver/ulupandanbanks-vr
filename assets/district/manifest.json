@@ -6,17 +6,18 @@
   "binary": "district.bin.gz",
   "encoding": "gzip-float32-le",
   "uncompressedBytes": 24528240,
-  "compressedBytes": 1969674,
-  "sha256": "a4153ccbb56736dc8283658e1310edc445ff97709228df9a16d6448ca428d782",
+  "compressedBytes": 1970022,
+  "sha256": "c8ea634ff7d47f81e0b5eee4bd769c3f2a262a75d267780117432112995dcea0",
   "meshes": [
     {
-      "name": "box",
+      "name": "model-base",
       "primitive": "box",
       "detail": false,
       "transparent": false,
+      "role": "model-base",
       "byteOffset": 0,
-      "floatLength": 350835,
-      "count": 18465,
+      "floatLength": 38,
+      "count": 2,
       "bounds": {
         "min": [
           -409.9496733859208,
@@ -25,7 +26,7 @@
         ],
         "max": [
           465.8500518640075,
-          138.7,
+          -7.535,
           339.1165118407215
         ]
       }
@@ -35,7 +36,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 1403340,
+      "byteOffset": 152,
       "floatLength": 69350,
       "count": 3650,
       "bounds": {
@@ -56,7 +57,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 1680740,
+      "byteOffset": 277552,
       "floatLength": 3363,
       "count": 177,
       "bounds": {
@@ -77,7 +78,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 1694192,
+      "byteOffset": 291004,
       "floatLength": 54378,
       "count": 2862,
       "bounds": {
@@ -98,7 +99,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 1911704,
+      "byteOffset": 508516,
       "floatLength": 29507,
       "count": 1553,
       "bounds": {
@@ -119,7 +120,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2029732,
+      "byteOffset": 626544,
       "floatLength": 136553,
       "count": 7187,
       "bounds": {
@@ -140,7 +141,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2575944,
+      "byteOffset": 1172756,
       "floatLength": 4674,
       "count": 246,
       "bounds": {
@@ -161,7 +162,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2594640,
+      "byteOffset": 1191452,
       "floatLength": 4237,
       "count": 223,
       "bounds": {
@@ -182,7 +183,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2611588,
+      "byteOffset": 1208400,
       "floatLength": 28899,
       "count": 1521,
       "bounds": {
@@ -203,7 +204,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2727184,
+      "byteOffset": 1323996,
       "floatLength": 7334,
       "count": 386,
       "bounds": {
@@ -224,7 +225,7 @@
       "primitive": "box",
       "detail": true,
       "transparent": false,
-      "byteOffset": 2756520,
+      "byteOffset": 1353332,
       "floatLength": 6897,
       "count": 363,
       "bounds": {
@@ -237,6 +238,27 @@
           -160.17778505087446,
           -0.78,
           -159.99274487451046
+        ]
+      }
+    },
+    {
+      "name": "box",
+      "primitive": "box",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 1380920,
+      "floatLength": 350797,
+      "count": 18463,
+      "bounds": {
+        "min": [
+          -339.4289198384371,
+          -2.9,
+          -166.04785575807267
+        ],
+        "max": [
+          403.3781695902192,
+          138.7,
+          278.6747459307968
         ]
       }
     },
@@ -1246,6 +1268,42 @@
       "block": 410
     }
   ],
+  "modelBaseSlabs": {
+    "role": "model-base",
+    "hiddenIn": [
+      "bird"
+    ],
+    "boards": [
+      {
+        "name": "banks-display-board",
+        "position": [
+          0,
+          -7.9350000000000005,
+          4
+        ],
+        "size": [
+          400,
+          0.8,
+          350
+        ],
+        "layerId": 0
+      },
+      {
+        "name": "district-display-board",
+        "position": [
+          27.950189239043368,
+          -8.135,
+          5.976069920360743
+        ],
+        "size": [
+          875.7997252499283,
+          0.8,
+          666.2808838407216
+        ],
+        "layerId": 310
+      }
+    ]
+  },
   "spawn": {
     "position": [
       -7.252991331655467,
@@ -1299,6 +1357,8 @@
     }
   ],
   "stats": {
+    "modelBaseSlabInstances": 2,
+    "modelBaseSlabTriangles": 24,
     "sourceInstances": 146478,
     "baseInstances": 35891,
     "detailInstances": 110587,
@@ -1339,6 +1399,7 @@
       "surroundings.js": "a22ee05cf0872c78cbceff34a739c596aab476cced19088c8ec31859f918da0e"
     },
     "changes": [
+      "Two cream display boards isolated as model-base; rendered in Fly but omitted in Bird in either background",
       "2D plan overlay excluded",
       "Foliage reduced from 80 to 20 triangles per crown",
       "Thin glazing/louvres/number plates represented by double-sided front planes",

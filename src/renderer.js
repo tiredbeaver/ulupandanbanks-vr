@@ -1,4 +1,9 @@
 import { identity, multiply, inverse, transformPoint, uniformScale, intersectsFrustum, sub, cross, normalize, length, scale } from './math.js';
+// Only authored display boards are mode-specific. Buildings, terrain, roads and
+// all neighbouring projects remain present; colour/category never controls this.
+export function meshVisibleInMode(mesh, mode) {
+  return mode !== 'bird' || mesh.role !== 'model-base';
+}
 const vertex = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNorm; layout(location=2) in vec2 aUV;
@@ -79,7 +84,7 @@ export class Renderer {
     const gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,powerPreference:'high-performance',xrCompatible:true});
     if(!gl)throw Error('WebGL 2 is unavailable. Enable hardware acceleration or update the browser.');
     this.main=compile(gl,vertex,fragment);this.ui=compile(gl,uiVertex,uiFragment);this.line=compile(gl,lineVertex,lineFragment);this.vignette=compile(gl,vignetteVertex,vignetteFragment);
-    this.emptyVAO=gl.createVertexArray();this.meshes=[];this.primitives={};this.stats={calls:0,triangles:0,eyes:0,detailInstances:0};
+    this.emptyVAO=gl.createVertexArray();this.meshes=[];this.primitives={};this.stats={calls:0,triangles:0,eyes:0,detailInstances:0,modelBaseInstances:0};
     this.uiVAO=gl.createVertexArray();gl.bindVertexArray(this.uiVAO);
     const uiBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uiBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,0,0,.5,-.5,1,0,.5,.5,1,1,-.5,-.5,0,0,.5,.5,1,1,-.5,.5,0,1]),gl.STATIC_DRAW);
     for(const [i,n,o]of[[0,2,0],[1,2,2]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,16,o*4);}
@@ -125,7 +130,7 @@ export class Renderer {
     // Clear every frame: no residual transparent background on mode/session changes.
     // Transparent black is required for the premultiplied-alpha XR compositor.
     gl.clearColor(...(passthrough?[0,0,0,0]:[.87,.91,.89,1]));
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.stats={calls:0,triangles:0,eyes:0,detailInstances:0};
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.stats={calls:0,triangles:0,eyes:0,detailInstances:0,modelBaseInstances:0};
   }
   blend(){
     const gl=this.gl;gl.enable(gl.BLEND);
@@ -142,14 +147,14 @@ export class Renderer {
     this.stats.detailInstances=count;return result;
   }
   setMain(vp,model){const gl=this.gl,p=this.main;gl.useProgram(p.program);gl.uniformMatrix4fv(this.u(p,'uVP'),false,vp);gl.uniformMatrix4fv(this.u(p,'uModel'),false,model);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.numbers);gl.uniform1i(this.u(p,'uNumbers'),0);}
-  drawMesh(m){const gl=this.gl;gl.bindVertexArray(m.vao);gl.uniform1i(this.u(this.main,'uInstanced'),m.primitive!=='static');if(m.primitive==='static'){gl.drawArrays(gl.TRIANGLES,0,m.count);this.stats.triangles+=m.count/3;}else{gl.drawArraysInstanced(gl.TRIANGLES,0,m.vertices,m.count);this.stats.triangles+=m.vertices/3*m.count;}this.stats.calls++;}
-  district(vp,model,eye,details){
+  drawMesh(m){const gl=this.gl;gl.bindVertexArray(m.vao);gl.uniform1i(this.u(this.main,'uInstanced'),m.primitive!=='static');if(m.primitive==='static'){gl.drawArrays(gl.TRIANGLES,0,m.count);this.stats.triangles+=m.count/3;}else{gl.drawArraysInstanced(gl.TRIANGLES,0,m.vertices,m.count);this.stats.triangles+=m.vertices/3*m.count;}this.stats.calls++;if(m.role==='model-base')this.stats.modelBaseInstances+=m.count;}
+  district(vp,model,eye,details,mode='fly'){
     const gl=this.gl;this.stats.eyes++;gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);this.setMain(vp,model);
-    for(const m of this.meshes)if(!m.detail&&!m.transparent)this.drawMesh(m);
+    for(const m of this.meshes)if(!m.detail&&!m.transparent&&meshVisibleInMode(m,mode))this.drawMesh(m);
     const modelVP=multiply(vp,model);
-    for(const m of details)if(intersectsFrustum(modelVP,m.bounds))this.drawMesh(m);
+    for(const m of details)if(meshVisibleInMode(m,mode)&&intersectsFrustum(modelVP,m.bounds))this.drawMesh(m);
     const localEye=transformPoint(inverse(model),eye);
-    for(const m of this.meshes)if(m.transparent){
+    for(const m of this.meshes)if(m.transparent&&meshVisibleInMode(m,mode)){
       const distance=i=>{const j=i*45,p=[0,1,2].map(k=>(m.values[j+k]+m.values[j+15+k]+m.values[j+30+k])/3);return p.reduce((s,v,k)=>s+(v-localEye[k])**2,0);};
       m.order.sort((a,b)=>distance(b)-distance(a));m.order.forEach((j,i)=>m.sorted.set(m.values.subarray(j*45,j*45+45),i*45));
       gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.sorted);this.blend();gl.depthMask(false);this.drawMesh(m);
