@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#203c31">
+  <meta name="description" content="Explore Ulu Pandan Banks and its surrounding district in WebXR. Fly at human scale or hold the entire district in your hands.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Ulu Pandan · District XR</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="Ulu Pandan District XR home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ULU PANDAN<small>DISTRICT XR</small></span></a>
+    <div class="district-list">BANKS <span>+</span> VISTA <span>+</span> GLADES <span>+</span> CONTEXT</div>
+    <div class="header-actions"><span class="device-badge">QUEST 3S · CONTROLLERS</span><button id="help-button" class="icon-button" aria-expanded="false" aria-controls="help-panel" aria-label="Show controls">?</button></div>
+  </header>
+  <main id="viewer">
+    <canvas id="scene" aria-label="Interactive three-dimensional Ulu Pandan district. Use the mode buttons and keyboard controls below." tabindex="0"></canvas>
+    <div class="scene-heading" aria-hidden="true"><span class="eyebrow">THE WHOLE DISTRICT. TWO WAYS TO EXPLORE.</span><h1 id="mode-title">From the canal.<br>Into the skyline.</h1><p id="mode-subtitle">Fly at human scale. The surrounding projects stay with you.</p></div>
+    <div class="scene-marker"><span class="pulse"></span><span id="scene-label">CANAL TRAIL · FLY MODE</span></div>
+    <div id="loading" class="loading-card" role="status"><span class="loader"></span><strong>Building your view.</strong><p id="load-message">Loading the full district…</p></div>
+    <div id="fatal" class="error-card" role="alert" hidden><h2>The viewer could not start.</h2><p id="fatal-message"></p><button id="reload">Reload</button></div>
+    <aside id="help-panel" class="help-panel" hidden>
+      <div class="panel-heading"><h2>Two modes. One district.</h2><button id="close-help" class="icon-button" aria-label="Close controls">×</button></div>
+      <h3>Fly mode</h3><p>Start on the opposite-bank canal trail, facing the developments.</p>
+      <dl><dt>Left joystick ↑ / ↓</dt><dd>Rise / descend</dd><dt>Right joystick ↑ / ↓</dt><dd>Forward / backward</dd><dt>Right joystick ← / →</dt><dd>Turn left / right</dd></dl>
+      <h3>Bird mode</h3><p>Hold <strong>both side grip buttons</strong>. Spread your hands to enlarge; bring them together to shrink. Move, twist or tilt both hands to reposition and rotate the whole district. Release either grip to stop.</p>
+      <div class="key-row"><span><kbd>A</kbd> Switch mode</span><span><kbd>B</kbd> Reset</span><span><kbd>X</kbd> VR menu</span><span><kbd>Y</kbd> Turn style</span></div>
+      <h3>Desktop preview</h3><p>Fly: drag to look; <kbd>W</kbd>/<kbd>S</kbd> travel; <kbd>A</kbd>/<kbd>D</kbd> turn; <kbd>Q</kbd>/<kbd>E</kbd> down/up. Bird: drag to rotate, scroll to scale, Shift-drag to pan. <kbd>1</kbd>/<kbd>2</kbd> switch; <kbd>R</kbd> resets.</p>
+      <p class="small-note">This is the supplied schematic reconstruction, not a surveyed or as-built model. Free flight has no building collision system. Use snap turning or stop if smooth movement is uncomfortable.</p>
+    </aside>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <div class="compass" aria-hidden="true"><span>FULL DISTRICT</span><small id="scale-readout">1:1 · HUMAN SCALE</small></div>
+    <section class="bottom-dock" aria-label="Experience controls">
+      <div class="mode-switch" role="group" aria-label="Mode"><button id="fly-button" class="mode-button active" aria-pressed="true"><span class="mode-number">01</span><span>Fly<small>Move through it</small></span></button><button id="bird-button" class="mode-button" aria-pressed="false"><span class="mode-number">02</span><span>Bird<small>Hold it in your hands</small></span></button></div>
+      <div class="dock-secondary"><button id="reset-button" class="text-button" title="Reset current mode (R / B)">↺ <span>Reset view</span></button><button id="settings-button" class="text-button" aria-expanded="false" aria-controls="settings-panel">⚙ <span>Settings</span></button></div>
+      <button id="enter-vr" class="enter-button" disabled>Loading district… <span>↗</span></button>
+    </section>
+    <aside id="settings-panel" class="settings-panel" hidden>
+      <h2>Make it comfortable.</h2>
+      <label>Turning<select id="turn-setting"><option value="smooth">Smooth · 45° / second</option><option value="snap">Snap · 30° steps</option></select></label>
+      <label>Flight speed<select id="speed-setting"><option value="3">Slow · 3 m/s</option><option value="8" selected>Normal · 8 m/s</option><option value="18">Fast · 18 m/s</option></select></label>
+      <label>Detail budget<select id="quality-setting"><option value="performance">Performance</option><option value="balanced" selected>Balanced · recommended</option><option value="detail">More detail</option></select></label>
+      <label class="checkbox-row"><input id="vignette-setting" type="checkbox" checked> Peripheral comfort dimming while flying</label>
+      <p>Detail changes trim, not district coverage. All buildings and projects remain present.</p>
+    </aside>
+  </main>
+  <footer><span id="support-message">Checking immersive VR support…</span><span id="performance-readout">LOCAL MODELS · NO ACCOUNT REQUIRED</span></footer>
+  <noscript>This experience requires JavaScript and WebGL 2.</noscript>
+</body>
+</html>

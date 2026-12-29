@@ -1,0 +1,1348 @@
+{
+  "format": "UPBX-1",
+  "version": 1,
+  "units": "metres",
+  "axes": "X east; Y up; Z south. Model is schematic, not surveyed.",
+  "binary": "district.bin.gz",
+  "encoding": "gzip-float32-le",
+  "uncompressedBytes": 24528240,
+  "compressedBytes": 1969674,
+  "sha256": "a4153ccbb56736dc8283658e1310edc445ff97709228df9a16d6448ca428d782",
+  "meshes": [
+    {
+      "name": "box",
+      "primitive": "box",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 0,
+      "floatLength": 350835,
+      "count": 18465,
+      "bounds": {
+        "min": [
+          -409.9496733859208,
+          -8.535,
+          -327.16437200000007
+        ],
+        "max": [
+          465.8500518640075,
+          138.7,
+          339.1165118407215
+        ]
+      }
+    },
+    {
+      "name": "detail:-3:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 1403340,
+      "floatLength": 69350,
+      "count": 3650,
+      "bounds": {
+        "min": [
+          -225.17081147699508,
+          -1.8800000000000001,
+          -160.04078927863506
+        ],
+        "max": [
+          -159.5226458018279,
+          137.2625,
+          -79.3802322640293
+        ]
+      }
+    },
+    {
+      "name": "detail:-2:-3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 1680740,
+      "floatLength": 3363,
+      "count": 177,
+      "bounds": {
+        "min": [
+          -160.19939926835036,
+          -1.8800000000000001,
+          -177.0429840980003
+        ],
+        "max": [
+          -113.36956280342373,
+          -0.78,
+          -159.93046537158625
+        ]
+      }
+    },
+    {
+      "name": "detail:-2:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 1694192,
+      "floatLength": 54378,
+      "count": 2862,
+      "bounds": {
+        "min": [
+          -159.65166128989915,
+          -1.8800000000000001,
+          -160.20102653979342
+        ],
+        "max": [
+          -79.41546843104996,
+          27.7,
+          -80.251995877
+        ]
+      }
+    },
+    {
+      "name": "detail:-1:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 1911704,
+      "floatLength": 29507,
+      "count": 1553,
+      "bounds": {
+        "min": [
+          -81.09656355384699,
+          -1.8800000000000001,
+          -149.19314460116763
+        ],
+        "max": [
+          -0.42489842520222554,
+          27.7,
+          -79.989217168
+        ]
+      }
+    },
+    {
+      "name": "detail:0:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2029732,
+      "floatLength": 136553,
+      "count": 7187,
+      "bounds": {
+        "min": [
+          -2.0662574820238513,
+          -1.8800000000000001,
+          -80.1565975973045
+        ],
+        "max": [
+          81.97862458494868,
+          134.545,
+          1.331327785321105
+        ]
+      }
+    },
+    {
+      "name": "detail:0:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2575944,
+      "floatLength": 4674,
+      "count": 246,
+      "bounds": {
+        "min": [
+          -0.8668273636920706,
+          -1.8800000000000001,
+          -124.43992715266972
+        ],
+        "max": [
+          80.28463629908924,
+          -0.78,
+          -80.1040895330106
+        ]
+      }
+    },
+    {
+      "name": "detail:1:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2594640,
+      "floatLength": 4237,
+      "count": 223,
+      "bounds": {
+        "min": [
+          80.26826855079857,
+          -1.8800000000000001,
+          -101.30459984284386
+        ],
+        "max": [
+          142.43066721231614,
+          -0.78,
+          -79.72400499652095
+        ]
+      }
+    },
+    {
+      "name": "detail:1:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2611588,
+      "floatLength": 28899,
+      "count": 1521,
+      "bounds": {
+        "min": [
+          79.63859865556041,
+          -1.8800000000000001,
+          -79.77651306081486
+        ],
+        "max": [
+          160.23985424009683,
+          38.545,
+          -1.7353146599999993
+        ]
+      }
+    },
+    {
+      "name": "detail:2:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2727184,
+      "floatLength": 7334,
+      "count": 386,
+      "bounds": {
+        "min": [
+          159.67708582881073,
+          -1.8800000000000001,
+          -74.39537883288054
+        ],
+        "max": [
+          240.05022915835477,
+          -0.78,
+          -7.208182741588632
+        ]
+      }
+    },
+    {
+      "name": "detail:-3:-3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2756520,
+      "floatLength": 6897,
+      "count": 363,
+      "bounds": {
+        "min": [
+          -240.44616991678808,
+          -1.8800000000000001,
+          -216.9103811406489
+        ],
+        "max": [
+          -160.17778505087446,
+          -0.78,
+          -159.99274487451046
+        ]
+      }
+    },
+    {
+      "name": "detail:-2:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2784108,
+      "floatLength": 8550,
+      "count": 450,
+      "bounds": {
+        "min": [
+          -183.06006879116057,
+          0.105,
+          -19.615176114518707
+        ],
+        "max": [
+          -80.31236810239231,
+          16.5125,
+          81.06754973691417
+        ]
+      }
+    },
+    {
+      "name": "detail:-1:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 2818308,
+      "floatLength": 67146,
+      "count": 3534,
+      "bounds": {
+        "min": [
+          -79.7942104631407,
+          0,
+          -1.8456164204756806
+        ],
+        "max": [
+          0.836755175985897,
+          134.545,
+          79.405602332
+        ]
+      }
+    },
+    {
+      "name": "detail:0:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 3086892,
+      "floatLength": 307800,
+      "count": 16200,
+      "bounds": {
+        "min": [
+          -60.75581477729588,
+          0,
+          -0.9806745640200125
+        ],
+        "max": [
+          85.6607048874222,
+          134.545,
+          102.09673673063682
+        ]
+      }
+    },
+    {
+      "name": "detail:0:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4318092,
+      "floatLength": 6707,
+      "count": 353,
+      "bounds": {
+        "min": [
+          -0.7601379206993908,
+          0,
+          79.96198289645434
+        ],
+        "max": [
+          79.98238279714094,
+          16.974999999999998,
+          161.07757263392756
+        ]
+      }
+    },
+    {
+      "name": "detail:1:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4344920,
+      "floatLength": 32338,
+      "count": 1702,
+      "bounds": {
+        "min": [
+          80.57846864746642,
+          0,
+          82.27350242000001
+        ],
+        "max": [
+          161.7358297629066,
+          131.2625,
+          165.70487654197652
+        ]
+      }
+    },
+    {
+      "name": "detail:-1:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4474272,
+      "floatLength": 8303,
+      "count": 437,
+      "bounds": {
+        "min": [
+          -80.56578133222116,
+          0,
+          59.045664470883345
+        ],
+        "max": [
+          42.72973688423865,
+          16.974999999999998,
+          148.8354473895397
+        ]
+      }
+    },
+    {
+      "name": "detail:-2:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4507484,
+      "floatLength": 1273,
+      "count": 67,
+      "bounds": {
+        "min": [
+          -108.58239645522951,
+          11.094999999999999,
+          78.98183423353494
+        ],
+        "max": [
+          -79.72238570263433,
+          11.265,
+          98.50671027372256
+        ]
+      }
+    },
+    {
+      "name": "detail:0:2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4512576,
+      "floatLength": 3040,
+      "count": 160,
+      "bounds": {
+        "min": [
+          18.675251146926712,
+          11.094999999999999,
+          159.02626360574175
+        ],
+        "max": [
+          80.60787088087314,
+          11.265,
+          199.61759655144516
+        ]
+      }
+    },
+    {
+      "name": "detail:-2:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 4524736,
+      "floatLength": 209893,
+      "count": 11047,
+      "bounds": {
+        "min": [
+          -169.03837948163513,
+          0,
+          -81.37743023937901
+        ],
+        "max": [
+          -78.74962054637754,
+          135.7,
+          -0.5536859955937388
+        ]
+      }
+    },
+    {
+      "name": "detail:-1:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 5364308,
+      "floatLength": 270807,
+      "count": 14253,
+      "bounds": {
+        "min": [
+          -81.3073864564002,
+          0,
+          -80.41445461419089
+        ],
+        "max": [
+          1.7996845023732186,
+          135.7,
+          0.8526754015452205
+        ]
+      }
+    },
+    {
+      "name": "detail:1:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 6447536,
+      "floatLength": 75335,
+      "count": 3965,
+      "bounds": {
+        "min": [
+          79.2037971135,
+          0,
+          -1.7803146599999993
+        ],
+        "max": [
+          132.45420746,
+          101.545,
+          78.86792824
+        ]
+      }
+    },
+    {
+      "name": "panel",
+      "primitive": "panel",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 6748876,
+      "floatLength": 245233,
+      "count": 12907,
+      "bounds": {
+        "min": [
+          -316.767897640091,
+          4.5,
+          -131.49906680796596
+        ],
+        "max": [
+          280.5600400504251,
+          135.89999999999998,
+          136.9924370190222
+        ]
+      }
+    },
+    {
+      "name": "detail:-4:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 7729808,
+      "floatLength": 7923,
+      "count": 417,
+      "bounds": {
+        "min": [
+          -320.7016813272497,
+          0.247,
+          -67.90031356213395
+        ],
+        "max": [
+          -239.33367252567618,
+          14.97,
+          -1.6361475409867803
+        ]
+      }
+    },
+    {
+      "name": "detail:-5:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 7761500,
+      "floatLength": 1957,
+      "count": 103,
+      "bounds": {
+        "min": [
+          -360.22181261768554,
+          10.97,
+          -80.82870877504446
+        ],
+        "max": [
+          -319.8487893432353,
+          14.97,
+          -44.84364840353251
+        ]
+      }
+    },
+    {
+      "name": "detail:-3:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 7769328,
+      "floatLength": 117401,
+      "count": 6179,
+      "bounds": {
+        "min": [
+          -240.17706815526302,
+          0,
+          -80.35800397519202
+        ],
+        "max": [
+          -160.3877011748286,
+          138.5,
+          1.023120364708356
+        ]
+      }
+    },
+    {
+      "name": "detail:-4:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 8238932,
+      "floatLength": 19,
+      "count": 1,
+      "bounds": {
+        "min": [
+          -244.02601940872609,
+          10.97,
+          2.8612458911948946
+        ],
+        "max": [
+          -243.72257941173598,
+          14.97,
+          3.1646858881849798
+        ]
+      }
+    },
+    {
+      "name": "detail:-5:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 8239008,
+      "floatLength": 1197,
+      "count": 63,
+      "bounds": {
+        "min": [
+          -358.088108871387,
+          0.247,
+          -89.23735102511948
+        ],
+        "max": [
+          -319.92146433340514,
+          11.265,
+          -78.98690253230616
+        ]
+      }
+    },
+    {
+      "name": "detail:-4:-2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 8243796,
+      "floatLength": 244074,
+      "count": 12846,
+      "bounds": {
+        "min": [
+          -320.0120926874645,
+          0,
+          -131.7106570551238
+        ],
+        "max": [
+          -244.89080604840933,
+          138.5,
+          -84.59525736228791
+        ]
+      }
+    },
+    {
+      "name": "detail:-3:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9220092,
+      "floatLength": 4256,
+      "count": 224,
+      "bounds": {
+        "min": [
+          -235.12107429692,
+          0.247,
+          -1.028188663477502
+        ],
+        "max": [
+          -159.52802911415498,
+          11.265,
+          48.1779731579061
+        ]
+      }
+    },
+    {
+      "name": "detail:1:2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9237116,
+      "floatLength": 9272,
+      "count": 488,
+      "bounds": {
+        "min": [
+          79.76447525128633,
+          0.247,
+          160.98950256147762
+        ],
+        "max": [
+          194.64547509925637,
+          13.4525,
+          241.12200200613412
+        ]
+      }
+    },
+    {
+      "name": "detail:1:3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9274204,
+      "floatLength": 551,
+      "count": 29,
+      "bounds": {
+        "min": [
+          145.2139289886184,
+          11.094999999999999,
+          239.03628650275493
+        ],
+        "max": [
+          160.4135142923947,
+          11.265,
+          249.9463336672622
+        ]
+      }
+    },
+    {
+      "name": "detail:2:3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9276408,
+      "floatLength": 2869,
+      "count": 151,
+      "bounds": {
+        "min": [
+          159.57011866280786,
+          11.094999999999999,
+          243.36090417819193
+        ],
+        "max": [
+          215.7509803130425,
+          11.265,
+          283.4988250778079
+        ]
+      }
+    },
+    {
+      "name": "detail:4:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9287884,
+      "floatLength": 9139,
+      "count": 481,
+      "bounds": {
+        "min": [
+          319.3483148492914,
+          -1.8800000000000001,
+          -0.2597161997280855
+        ],
+        "max": [
+          400.6616328976435,
+          1.3875,
+          54.7612
+        ]
+      }
+    },
+    {
+      "name": "detail:5:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9324440,
+      "floatLength": 1330,
+      "count": 70,
+      "bounds": {
+        "min": [
+          399.7825038688501,
+          -1.8800000000000001,
+          19.802933840848567
+        ],
+        "max": [
+          422.92485369622415,
+          1.3875,
+          56.215527836101984
+        ]
+      }
+    },
+    {
+      "name": "detail:2:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9329760,
+      "floatLength": 75886,
+      "count": 3994,
+      "bounds": {
+        "min": [
+          199.96388546478804,
+          0,
+          31.718258367924424
+        ],
+        "max": [
+          241.18487932360625,
+          132.5,
+          75.25376236130379
+        ]
+      }
+    },
+    {
+      "name": "detail:3:0",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9633304,
+      "floatLength": 69464,
+      "count": 3656,
+      "bounds": {
+        "min": [
+          237.5588940548283,
+          -1.8800000000000001,
+          -0.020541530398078572
+        ],
+        "max": [
+          320.03416638977296,
+          132.5,
+          80.3758838345657
+        ]
+      }
+    },
+    {
+      "name": "detail:3:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 9911160,
+      "floatLength": 42294,
+      "count": 2226,
+      "bounds": {
+        "min": [
+          243.07501855892855,
+          0,
+          80.00646473153813
+        ],
+        "max": [
+          297.59169790329423,
+          131.2625,
+          116.35667137165034
+        ]
+      }
+    },
+    {
+      "name": "detail:2:1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10080336,
+      "floatLength": 157187,
+      "count": 8273,
+      "bounds": {
+        "min": [
+          159.17160434539915,
+          0,
+          93.17485759726532
+        ],
+        "max": [
+          235.4106219937041,
+          132.5,
+          159.8785903264951
+        ]
+      }
+    },
+    {
+      "name": "detail:2:2",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10709084,
+      "floatLength": 1273,
+      "count": 67,
+      "bounds": {
+        "min": [
+          121.33534725761731,
+          0,
+          136.08789826880138
+        ],
+        "max": [
+          229.7106219937041,
+          13.4525,
+          210.45315649806324
+        ]
+      }
+    },
+    {
+      "name": "detail:-4:-3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10714176,
+      "floatLength": 7961,
+      "count": 419,
+      "bounds": {
+        "min": [
+          -319.8590679010094,
+          -1.8800000000000001,
+          -240.15720817942807
+        ],
+        "max": [
+          -239.93499352527797,
+          -0.78,
+          -181.34240690679025
+        ]
+      }
+    },
+    {
+      "name": "detail:-4:-4",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10746020,
+      "floatLength": 2717,
+      "count": 143,
+      "bounds": {
+        "min": [
+          -320.2020822378666,
+          -1.8800000000000001,
+          -264.26480197145924
+        ],
+        "max": [
+          -278.7614173503124,
+          -0.78,
+          -240.01022665212588
+        ]
+      }
+    },
+    {
+      "name": "detail:-5:-4",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10756888,
+      "floatLength": 912,
+      "count": 48,
+      "bounds": {
+        "min": [
+          -350.50645962611765,
+          -1.8800000000000001,
+          -272.8207850928555
+        ],
+        "max": [
+          -320.17548543793487,
+          -0.78,
+          -240.09497498076834
+        ]
+      }
+    },
+    {
+      "name": "detail:-5:-3",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10760536,
+      "floatLength": 760,
+      "count": 40,
+      "bounds": {
+        "min": [
+          -340.74298856061125,
+          -1.8800000000000001,
+          -240.21684950512514
+        ],
+        "max": [
+          -319.8314151002338,
+          -0.78,
+          -228.46329911863037
+        ]
+      }
+    },
+    {
+      "name": "detail:3:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10763576,
+      "floatLength": 4237,
+      "count": 223,
+      "bounds": {
+        "min": [
+          239.3748656051867,
+          -1.8800000000000001,
+          -39.99695777978577
+        ],
+        "max": [
+          320.46087228469736,
+          -0.78,
+          0.12718956044333718
+        ]
+      }
+    },
+    {
+      "name": "detail:4:-1",
+      "primitive": "box",
+      "detail": true,
+      "transparent": false,
+      "byteOffset": 10780524,
+      "floatLength": 2090,
+      "count": 110,
+      "bounds": {
+        "min": [
+          320.1479191900525,
+          -1.8800000000000001,
+          -10.931391081959985
+        ],
+        "max": [
+          348.69935360365,
+          -0.78,
+          -0.08635147401429405
+        ]
+      }
+    },
+    {
+      "name": "cylinder",
+      "primitive": "cylinder",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 10788884,
+      "floatLength": 21508,
+      "count": 1132,
+      "bounds": {
+        "min": [
+          -333.24616100000003,
+          -1.975,
+          -221.932327
+        ],
+        "max": [
+          338.2147042569687,
+          139.05,
+          218.37666156090333
+        ]
+      }
+    },
+    {
+      "name": "sphere",
+      "primitive": "sphere",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 10874916,
+      "floatLength": 64353,
+      "count": 3387,
+      "bounds": {
+        "min": [
+          -343.6355172875976,
+          -1.92,
+          -276.3949156562182
+        ],
+        "max": [
+          425.2554381151294,
+          107.6467070794385,
+          230.959479328494
+        ]
+      }
+    },
+    {
+      "name": "surfaces",
+      "primitive": "static",
+      "detail": false,
+      "transparent": false,
+      "byteOffset": 11132328,
+      "floatLength": 3346470,
+      "count": 223098,
+      "bounds": {
+        "min": [
+          -370.00301597957827,
+          -6.785,
+          -284.75048265372845
+        ],
+        "max": [
+          427.57227627836335,
+          136.45,
+          299.2010965184232
+        ]
+      }
+    },
+    {
+      "name": "transparent",
+      "primitive": "static",
+      "detail": false,
+      "transparent": true,
+      "byteOffset": 24518208,
+      "floatLength": 540,
+      "count": 36,
+      "bounds": {
+        "min": [
+          239.57314446439432,
+          0.02,
+          16.006132840289034
+        ],
+        "max": [
+          303.4268555356057,
+          16.22,
+          54.993867159710966
+        ]
+      }
+    }
+  ],
+  "primitives": {
+    "box": {
+      "byteOffset": 24520368,
+      "floatLength": 288,
+      "vertices": 36
+    },
+    "cylinder": {
+      "byteOffset": 24521520,
+      "floatLength": 1152,
+      "vertices": 144
+    },
+    "sphere": {
+      "byteOffset": 24526128,
+      "floatLength": 480,
+      "vertices": 60
+    },
+    "panel": {
+      "byteOffset": 24528048,
+      "floatLength": 48,
+      "vertices": 6
+    }
+  },
+  "bounds": {
+    "min": [
+      -409.9496733859208,
+      -8.535,
+      -327.16437200000007
+    ],
+    "max": [
+      465.8500518640075,
+      139.05,
+      339.1165118407215
+    ]
+  },
+  "labels": [
+    {
+      "kind": "block",
+      "text": "57A",
+      "position": [
+        -8.320555800000001,
+        140,
+        -1.94146302
+      ],
+      "block": 1
+    },
+    {
+      "kind": "block",
+      "text": "57B",
+      "position": [
+        12.4808337,
+        44,
+        -54.63831642
+      ],
+      "block": 2
+    },
+    {
+      "kind": "block",
+      "text": "57C",
+      "position": [
+        62.12681664,
+        44,
+        -29.1219453
+      ],
+      "block": 3
+    },
+    {
+      "kind": "block",
+      "text": "57D",
+      "position": [
+        65.1776871,
+        140,
+        36.88779738
+      ],
+      "block": 4
+    },
+    {
+      "kind": "block",
+      "text": "58A",
+      "position": [
+        -118.42924422,
+        32,
+        -100.12402146000001
+      ],
+      "block": 5
+    },
+    {
+      "kind": "block",
+      "text": "58B",
+      "position": [
+        -64.62298338000001,
+        32,
+        -81.8187987
+      ],
+      "block": 6
+    },
+    {
+      "kind": "block",
+      "text": "58C",
+      "position": [
+        -89.58465078,
+        140,
+        -39.66131598
+      ],
+      "block": 7
+    },
+    {
+      "kind": "context",
+      "text": "DOVER MRT",
+      "position": [
+        -275.2581783149745,
+        18.17,
+        -27.833016748125303
+      ],
+      "block": 110
+    },
+    {
+      "kind": "context",
+      "text": "VISTA · 64A · 45F",
+      "position": [
+        -197.06345238570788,
+        143.2,
+        -74.11209844540983
+      ],
+      "block": 101
+    },
+    {
+      "kind": "context",
+      "text": "VISTA · 65A · 34F",
+      "position": [
+        -267.1663771249031,
+        110.2,
+        -101.21856267789863
+      ],
+      "block": 102
+    },
+    {
+      "kind": "context",
+      "text": "VISTA · 65B · 45F",
+      "position": [
+        -296.4538212381669,
+        143.2,
+        -118.35483316970192
+      ],
+      "block": 103
+    },
+    {
+      "kind": "context",
+      "text": "GLADES · 53A · 34/43F",
+      "position": [
+        239.37138292008447,
+        137.2,
+        70.80662536583817
+      ],
+      "block": 201
+    },
+    {
+      "kind": "context",
+      "text": "GLADES · 54A · 34/43F",
+      "position": [
+        177.91843919890255,
+        137.2,
+        118.63192884759484
+      ],
+      "block": 202
+    },
+    {
+      "kind": "context",
+      "text": "RETAINED PARK",
+      "position": [
+        134.20714031772712,
+        15,
+        69.52099892815654
+      ],
+      "block": 300
+    },
+    {
+      "kind": "context",
+      "text": "H&MC",
+      "position": [
+        271.5,
+        20.72,
+        35.5
+      ],
+      "block": 410
+    }
+  ],
+  "spawn": {
+    "position": [
+      -7.252991331655467,
+      -1.7650000000000001,
+      -128.1037934585743
+    ],
+    "yaw": 3.0152534301735545,
+    "target": [
+      -22,
+      24,
+      -12
+    ],
+    "station": 366.95669212842716,
+    "trailOffset": 32.1,
+    "basis": "Centre of original opposite-bank pedestrian trail; looks toward Banks."
+  },
+  "projects": [
+    {
+      "name": "Ulu Pandan Banks",
+      "blockIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "Ulu Pandan Vista",
+      "blockIds": [
+        101,
+        102,
+        103
+      ]
+    },
+    {
+      "name": "Ulu Pandan Glades",
+      "blockIds": [
+        201,
+        202
+      ]
+    },
+    {
+      "name": "H&MC",
+      "blockIds": [
+        410
+      ],
+      "note": "Source conceptual translucent massing, not a detailed building."
+    }
+  ],
+  "stats": {
+    "sourceInstances": 146478,
+    "baseInstances": 35891,
+    "detailInstances": 110587,
+    "planarFacadeInstances": 12907,
+    "surfaceTriangles": 74378,
+    "banksBlocks": 7,
+    "surroundingResidentialBlocks": 5,
+    "baseTriangleCount": 443848,
+    "totalTriangleCount": 1770892,
+    "retainedLayerIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      101,
+      102,
+      103,
+      110,
+      201,
+      202,
+      210,
+      300,
+      310,
+      410
+    ]
+  },
+  "provenance": {
+    "inputArchive": "UPB_for_VR.zip",
+    "sourceHashes": {
+      "data.js": "756e00da6712ddda13726e9b4671e557e96cef52297e94811709c704077cae9d",
+      "geometry-kernel.js": "10fd20bfeabd8098ae8fd1e6960bcf3bd4c8f6ed9a6ebb97ed6220d0be7910d9",
+      "frontage.js": "b6aaec35b6bc558965e177424cb8b62a8703b9695def22c7c6585af5b6333a0a",
+      "model.js": "cf30d09992abdda67fa863cc672f20ea4cf7fb2a3b96e2cac546502e7c917421",
+      "surroundings-data.js": "85bffe1722d7ece0ec3c27833aa17a987bca3f7dd591fea5660e7208fd8eae0d",
+      "surroundings.js": "a22ee05cf0872c78cbceff34a739c596aab476cced19088c8ec31859f918da0e"
+    },
+    "changes": [
+      "2D plan overlay excluded",
+      "Foliage reduced from 80 to 20 triangles per crown",
+      "Thin glazing/louvres/number plates represented by double-sided front planes",
+      "Thin trim separated for distance-dependent detail; buildings and projects never toggled"
+    ]
+  }
+}
