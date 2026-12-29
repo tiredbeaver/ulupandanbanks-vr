@@ -89,6 +89,8 @@ async function enterVR(mode=preferredSessionMode(supported)){
     session.addEventListener('inputsourceschange',()=>{experience.grab.reset();edges.clear();grips=new WeakMap();});
     await renderer.gl.makeXRCompatible();
     layer=new XRWebGLLayer(session,renderer.gl,{alpha:mode==='immersive-ar',depth:true,stencil:false,antialias:true,framebufferScaleFactor:XR_CONFIG.framebufferScale});
+    // Never override the browser's optical projection/lens correction. Disable
+    // app-requested peripheral subsampling; unsupported controls remain optional.
     if('fixedFoveation'in layer){try{layer.fixedFoveation=XR_CONFIG.fixedFoveation;}catch{/* Capability is optional. */}}
     session.updateRenderState({baseLayer:layer,depthNear:XR_CONFIG.flyNear,depthFar:XR_CONFIG.flyFar});
     referenceSpace=await session.requestReferenceSpace('local-floor');
@@ -164,17 +166,20 @@ function onXRFrame(time,frame){
     if(experience.motion>.05||experience.grab.anchor)ui.hintUntil=0;
   }else{experience.grab.reset();experience.motion=0;}
   updateDepth();
-  const gl=renderer.gl,activeLayer=session.renderState.baseLayer||layer;
+  const activeLayer=session.renderState.baseLayer||layer;
   renderer.begin(activeLayer.framebuffer,passthroughActive());
-  const model=experience.modelToTracking,headPosition=positionOf(latestHead),details=renderer.selectDetails(model,headPosition,experience.settings.quality);
+  const model=experience.modelToTracking,headPosition=positionOf(latestHead),headInverse=inverse(latestHead),details=renderer.selectDetails(model,headPosition,experience.settings.quality);
   renderer.updateControllers(controllers,!!experience.grab.anchor);
   for(const view of pose.views){
-    const viewport=activeLayer.getViewport(view);gl.viewport(viewport.x,viewport.y,viewport.width,viewport.height);
+    const viewport=activeLayer.getViewport(view);if(!viewport)continue;
+    renderer.beginView(viewport);
+    // Use the exact runtime eye matrices, including off-axis and canted views.
     const vp=multiply(view.projectionMatrix,view.transform.inverse.matrix),eye=positionOf(view.transform.matrix);
     renderer.district(vp,model,eye,details,experience.mode);
-    if(experience.mode==='fly'&&experience.settings.vignette&&!ui.visible)renderer.comfort(experience.motion);
+    if(experience.mode==='fly'&&experience.settings.vignette&&!ui.visible)renderer.comfort(experience.motion,view.projectionMatrix,multiply(headInverse,view.transform.matrix));
     renderer.drawControllers(vp);ui.draw(vp,model,eye,controllers,latestHead,time);
   }
+  renderer.endViews();
   updateStats(time);
 }
 function updateStats(time){
@@ -239,12 +244,16 @@ async function start(){
 }
 // Read-only diagnostics for development and on-device browser inspection. No user data or network logging.
 Object.defineProperty(window,'UPBXR',{value:Object.freeze({
-  get snapshot(){return {ready,mode:experience?.mode,xr:!!session,sessionVisible:session?.visibilityState||null,
+  get snapshot(){return {version:'1.1.2',ready,mode:experience?.mode,xr:!!session,sessionVisible:session?.visibilityState||null,
     sessionMode,environmentBlendMode:session?.environmentBlendMode||null,xrSupport:{...supported},passthroughAvailable:canShowPassthrough(sessionMode,session?.environmentBlendMode),passthroughActive:passthroughActive(),
     root:experience?Array.from(experience.root):null,rig:experience?Array.from(experience.rig):null,
     modelToTracking:experience?Array.from(experience.modelToTracking):null,grabbed:!!experience?.grab.anchor,
     menuOpen:!!ui?.visible,settings:experience?{...experience.settings}:null,draw:{...renderer?.stats},
     callbackHz,requestedFrameRate:XR_CONFIG.requestedFrameRate,actualSessionFrameRate:session?.frameRate||null,
+    projectLabels:ui?.labels.map(l=>l.text)||[],
+    xrRendering:layer?{framebufferScaleRequested:XR_CONFIG.framebufferScale,fixedFoveationRequested:XR_CONFIG.fixedFoveation,
+      fixedFoveationActual:typeof layer.fixedFoveation==='number'?layer.fixedFoveation:null,
+      framebufferWidth:layer.framebufferWidth,framebufferHeight:layer.framebufferHeight}:null,
     projects:manifest?.projects,baseTriangleCount:manifest?.stats.baseTriangleCount,errors:[...errors]};}
 })});
 start();

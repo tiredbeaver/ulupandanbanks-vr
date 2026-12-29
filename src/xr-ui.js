@@ -1,6 +1,14 @@
 import { identity, product, multiply, translation, scaling, inverse, transformPoint, transformDirection, positionOf, billboard, add, scale, uniformScale } from './math.js';
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function rounded(ctx,x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+// Only these three district labels are drawn, in both modes and both Bird backgrounds.
+// H&MC geometry remains in the model; its floating annotation is intentionally absent.
+export const PROJECT_LABELS = Object.freeze([
+  Object.freeze({text:'BANKS',anchor:Object.freeze([-26,158,-24]),accent:'#809c83'}),
+  Object.freeze({text:'VISTA',anchor:Object.freeze([-258,162,-105]),accent:'#b1826c'}),
+  Object.freeze({text:'GLADES',anchor:Object.freeze([206,157,94]),accent:'#6e9a85'})
+]);
+const LABEL_WIDTH=384,LABEL_HEIGHT=112;
 export class XRUI {
   constructor(renderer,experience) {
     this.renderer=renderer;this.experience=experience;this.visible=false;this.matrix=identity();this.hover=null;this.environment={available:false,active:false};
@@ -17,12 +25,14 @@ export class XRUI {
       {id:'environment',x:50,y:745,w:1100,h:94,label:'BIRD BACKGROUND'},
       {id:'exit',x:50,y:950,w:1100,h:88,label:'LEAVE XR'}
     ];
-    this.labels=[
-      {text:'ULU PANDAN BANKS',anchor:[-26,158,-24],accent:'#809c83'},
-      {text:'ULU PANDAN VISTA',anchor:[-258,162,-105],accent:'#b1826c'},
-      {text:'ULU PANDAN GLADES',anchor:[206,157,94],accent:'#6e9a85'},
-      {text:'H&MC · CONCEPT MASSING',anchor:[271.5,30,35.5],accent:'#a6a69e',small:true}
-    ].map(l=>{const c=canvas(768,112),ctx=c.getContext('2d');rounded(ctx,0,0,768,112,20,'rgba(28,47,40,.91)');rounded(ctx,20,29,7,54,3,l.accent);ctx.font='600 34px sans-serif';ctx.fillStyle='#f1f3e8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l.text,395,57,708);return {...l,texture:renderer.texture(c,true)};});
+    this.labels=PROJECT_LABELS.map(l=>{
+      const c=canvas(LABEL_WIDTH,LABEL_HEIGHT),ctx=c.getContext('2d');
+      rounded(ctx,0,0,LABEL_WIDTH,LABEL_HEIGHT,20,'rgba(28,47,40,.91)');
+      rounded(ctx,20,29,7,54,3,l.accent);ctx.font='600 34px sans-serif';
+      ctx.fillStyle='#f1f3e8';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(l.text,LABEL_WIDTH/2+7,57,LABEL_WIDTH-60);
+      return {...l,texture:renderer.texture(c,true)};
+    });
     this.sync();
   }
   sync(){
@@ -71,12 +81,10 @@ export class XRUI {
   }
   setHover(id){if(this.hover!==id){this.hover=id;this.sync();}}
   draw(vp,model,eye,controllers,head,now){
-    const r=this.renderer,e=this.experience,s=uniformScale(model);
-    // Project labels belong to the SAME transformed district. No independently moving context.
-    for(const l of this.labels){
-      const p=transformPoint(model,l.anchor),width=e.mode==='fly'?(l.small?25:37):Math.min(l.small ? .24 : .34,Math.max(l.small ? .125 : .18,42*s));
-      r.plane(vp,product(billboard(p,eye),scaling([width,width*112/768,1])),l.texture);
-    }
+    const r=this.renderer,e=this.experience,viewer=positionOf(head);
+    // One physical label pose for BOTH eyes. Facing each eye separately gave
+    // left/right images different geometry and could make near labels swim.
+    this.drawLabels(vp,model,viewer);
     // Keep controls readable even after flying inside massing or enlarging Bird over the user.
     // Project labels above still obey normal scene depth.
     r.gl.disable(r.gl.DEPTH_TEST);
@@ -87,12 +95,16 @@ export class XRUI {
       r.drawLines(vp,lines,[.68,.86,.70,.95]);
     } else if(now<this.hintUntil)r.plane(vp,this.hintMatrix,this.hintTexture);
     const left=controllers.find(c=>c.hand==='left'&&c.gripMatrix);
-    if(left){const p=add(positionOf(left.gripMatrix),[0,.12,0]);r.plane(vp,product(billboard(p,eye),scaling([.24,.075,1])),this.wristTexture);}
+    if(left){const p=add(positionOf(left.gripMatrix),[0,.12,0]);r.plane(vp,product(billboard(p,viewer),scaling([.24,.075,1])),this.wristTexture);}
     if(e.grab.anchor){const [left,right]=['left','right'].map(hand=>controllers.find(c=>c.hand===hand&&c.gripMatrix));if(left&&right)r.drawLines(vp,[positionOf(left.gripMatrix),positionOf(right.gripMatrix)],[.97,.69,.32,.9]);}
     r.gl.enable(r.gl.DEPTH_TEST);
   }
-  drawLabels(vp,model,eye){
+  drawLabels(vp,model,viewer){
     const r=this.renderer,e=this.experience,s=uniformScale(model);
-    for(const l of this.labels){const p=transformPoint(model,l.anchor),width=e.mode==='fly'?(l.small?25:37):Math.min(l.small ? .24 : .34,Math.max(l.small ? .125 : .18,42*s));r.plane(vp,product(billboard(p,eye),scaling([width,width*112/768,1])),l.texture);}
+    // Compact cards preserve legibility without the empty width of the old long names.
+    for(const l of this.labels){
+      const p=transformPoint(model,l.anchor),width=e.mode==='fly'?22:Math.min(.21,Math.max(.105,24*s));
+      r.plane(vp,product(billboard(p,viewer),scaling([width,width*LABEL_HEIGHT/LABEL_WIDTH,1])),l.texture);
+    }
   }
 }

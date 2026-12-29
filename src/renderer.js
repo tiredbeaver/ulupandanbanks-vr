@@ -47,7 +47,17 @@ precision highp float;uniform vec4 uColor;out vec4 color;void main(){color=uColo
 const vignetteVertex=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const vignetteFragment=`#version 300 es
-precision highp float;in vec2 uv;uniform float uStrength;out vec4 color;void main(){float r=length((uv-.5)*2.);float a=smoothstep(.52,1.12,r)*uStrength*.72;color=vec4(.06,.09,.08,a);}`;
+precision highp float;
+in vec2 uv;uniform float uStrength;uniform mat4 uInverseProjection,uEyeToHead;out vec4 color;
+void main(){
+ // XR frusta may be asymmetric or canted. Reconstruct the ray for THIS eye,
+ // then evaluate the same head-relative angular aperture in both eye images.
+ // This only blends a tint; it never warps/resamples the scene or changes FOV.
+ vec4 eye=uInverseProjection*vec4(uv*2.-1.,-1.,1.);
+ vec3 ray=normalize(mat3(uEyeToHead)*(eye.xyz/eye.w));
+ float a=(1.-smoothstep(.573576436,.866025404,-ray.z))*uStrength*.72;
+ color=vec4(.06,.09,.08,a);
+}`;
 function compile(gl,vs,fs) {
   const program=gl.createProgram(),shaders=[];
   for(const [type,source]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -132,6 +142,13 @@ export class Renderer {
     gl.clearColor(...(passthrough?[0,0,0,0]:[.87,.91,.89,1]));
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.stats={calls:0,triangles:0,eyes:0,detailInstances:0,modelBaseInstances:0};
   }
+  beginView(viewport){
+    // Do not infer side-by-side halves or use canvas/CSS dimensions in XR.
+    // Scissor also confines wide lines / overlay fragments to their own eye.
+    const gl=this.gl,{x,y,width,height}=viewport;
+    gl.viewport(x,y,width,height);gl.scissor(x,y,width,height);gl.enable(gl.SCISSOR_TEST);
+  }
+  endViews(){this.gl.disable(this.gl.SCISSOR_TEST);}
   blend(){
     const gl=this.gl;gl.enable(gl.BLEND);
     // Straight-alpha shader output -> premultiplied framebuffer. In particular,
@@ -174,5 +191,13 @@ export class Renderer {
   drawControllers(vp){if(!this.controllers.count)return;this.setMain(vp,identity());this.drawMesh(this.controllers);}
   drawLines(vp,points,color=[.45,.8,.69,.8]){if(!points.length)return;const gl=this.gl,p=this.line;gl.useProgram(p.program);gl.bindVertexArray(this.lineVAO);gl.bindBuffer(gl.ARRAY_BUFFER,this.lineBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points.flat()),gl.DYNAMIC_DRAW);gl.uniformMatrix4fv(this.u(p,'uVP'),false,vp);gl.uniform4fv(this.u(p,'uColor'),color);this.blend();gl.drawArrays(gl.LINES,0,points.length);gl.disable(gl.BLEND);this.stats.calls++;}
   plane(vp,model,texture){const gl=this.gl,p=this.ui;gl.useProgram(p.program);gl.bindVertexArray(this.uiVAO);gl.uniformMatrix4fv(this.u(p,'uMVP'),false,multiply(vp,model));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(this.u(p,'uTexture'),0);this.blend();gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);gl.disable(gl.BLEND);this.stats.calls++;this.stats.triangles+=2;}
-  comfort(strength){if(strength<.01)return;const gl=this.gl,p=this.vignette;gl.useProgram(p.program);gl.bindVertexArray(this.emptyVAO);gl.uniform1f(this.u(p,'uStrength'),strength);gl.disable(gl.DEPTH_TEST);this.blend();gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);this.stats.calls++;}
+  comfort(strength,projection,eyeToHead){
+    if(strength<.01)return;
+    const gl=this.gl,p=this.vignette;gl.useProgram(p.program);gl.bindVertexArray(this.emptyVAO);
+    gl.uniform1f(this.u(p,'uStrength'),strength);
+    gl.uniformMatrix4fv(this.u(p,'uInverseProjection'),false,inverse(projection));
+    gl.uniformMatrix4fv(this.u(p,'uEyeToHead'),false,eyeToHead);
+    gl.disable(gl.DEPTH_TEST);this.blend();gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);this.stats.calls++;
+  }
 }
