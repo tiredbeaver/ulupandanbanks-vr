@@ -3,3 +3,10 @@
 /* Keep the pre-VR instructions readable against dense facade geometry. */
 .scene-heading{padding:16px 18px 18px;border-radius:12px;background:linear-gradient(110deg,#f5f5ebed,#f5f5ebbf);border:1px solid #f5f5eb80;text-shadow:none;backdrop-filter:blur(5px)}
 @media(max-width:700px){.scene-heading{max-width:calc(100% - 42px);padding:12px 14px}.scene-marker{top:auto;bottom:194px}.scene-heading .eyebrow{max-width:240px}.scene-heading h1{margin-bottom:0}.compass{bottom:150px}}
+
+/* Background preference and retry controls remain usable on short/mobile viewports. */
+.settings-panel{max-height:calc(100% - 130px);overflow-y:auto}
+.xr-recovery{position:absolute;z-index:5;bottom:115px;left:50%;transform:translateX(-50%);width:470px;max-width:calc(100% - 32px);max-height:calc(100% - 145px);overflow:auto;padding:18px 22px;background:#f8f8f0;border:1px solid #b8c9ad;border-radius:12px;box-shadow:0 8px 30px #203c312b}
+.xr-recovery p{font-size:12px;line-height:1.6;margin:0 0 12px}
+.xr-recovery button{border:0;border-radius:8px;padding:11px 15px;background:#315d49;color:#f8f8f0;font-size:12px}
+@media(max-width:700px){.settings-panel{max-height:calc(100% - 165px)}.xr-recovery{bottom:150px;max-height:calc(100% - 175px)}}

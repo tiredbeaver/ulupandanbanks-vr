@@ -2,31 +2,43 @@ import { Renderer, loadDistrict } from './renderer.js';
 import { Experience, ButtonEdges, readGamepad } from './interaction.js';
 import { XRUI } from './xr-ui.js';
 import { XR_CONFIG } from './config.js';
+import { birdEnvironment, preferredSessionMode, canShowPassthrough, showPassthrough } from './environment.js';
 import { identity, product, translation, rotationX, inverse, multiply, perspective, positionOf, uniformScale, clamp } from './math.js';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
-let renderer,experience,ui,manifest,session=null,referenceSpace=null,layer=null;
-let entering=false,ready=false,supported=false,pendingReset=false,lastXRTime=0,lastDesktopTime=0;
+let renderer,experience,ui,manifest,session=null,referenceSpace=null,layer=null,sessionMode=null;
+const supported={ar:false,vr:false};
+let entering=false,ready=false,pendingReset=false,lastXRTime=0,lastDesktopTime=0;
 let latestHead=translation([0,1.65,0]),desktopPitch=.18,controllers=[];
 let edges=new ButtonEdges(),grips=new WeakMap(),lastDepthFar=0;
 let toastTimer=null,callbackCount=0,statsTime=0,callbackHz=0,errors=[];
 const keys=new Set();let pointer=null;
-function storedSettings(){try{const v=JSON.parse(localStorage.getItem('upb-xr-settings')||'{}');return {turn:['snap','smooth'].includes(v.turn)?v.turn:'smooth',quality:['performance','balanced','detail'].includes(v.quality)?v.quality:'balanced',speed:[3,8,18].includes(v.speed)?v.speed:8,vignette:typeof v.vignette==='boolean'?v.vignette:true};}catch{return {};}}
+function storedSettings(){try{const v=JSON.parse(localStorage.getItem('upb-xr-settings')||'{}');return {turn:['snap','smooth'].includes(v.turn)?v.turn:'smooth',quality:['performance','balanced','detail'].includes(v.quality)?v.quality:'balanced',speed:[3,8,18].includes(v.speed)?v.speed:8,vignette:typeof v.vignette==='boolean'?v.vignette:true,birdEnvironment:birdEnvironment(v.birdEnvironment)};}catch{return {};}}
 function saveSettings(){try{localStorage.setItem('upb-xr-settings',JSON.stringify(experience.settings));}catch{/* Private browsing can disable storage. */}}
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4500);}
 function fatal(error){const text=error?.message||String(error);errors.push(text);console.error(error);$('loading').hidden=true;$('fatal-message').textContent=text;$('fatal').hidden=false;$('enter-vr').disabled=true;}
 function desktopHead(){return product(translation([0,1.65,0]),rotationX(desktopPitch));}
 function currentHead(){return session?latestHead:desktopHead();}
+function passthroughActive(){return showPassthrough(experience?.mode,experience?.settings.birdEnvironment,sessionMode,session?.environmentBlendMode);}
+function syncEntry(){
+  $('enter-vr').disabled=!ready||entering||!!session;
+  $('enter-vr').innerHTML=preferredSessionMode(supported)?'Enter XR <span>↗</span>':'Use a Quest headset <span>↗</span>';
+  $('enter-immersive-fallback').disabled=!ready||entering||!!session;
+}
 function sync(){
   if(!experience)return;
   const bird=experience.mode==='bird';document.body.classList.toggle('bird-mode',bird);
   $('fly-button').classList.toggle('active',!bird);$('bird-button').classList.toggle('active',bird);
   $('fly-button').setAttribute('aria-pressed',String(!bird));$('bird-button').setAttribute('aria-pressed',String(bird));
   $('mode-title').innerHTML=bird?'A whole district.<br>In your hands.':'From the canal.<br>Into the skyline.';
-  $('mode-subtitle').textContent=bird?'Grab, scale and turn the district as a single object.':'Fly at human scale. The surrounding projects stay with you.';
+  $('mode-subtitle').textContent=bird?'Hold the district in your room. Passthrough is the headset default.':'Fly at human scale. The surrounding projects stay with you.';
   $('scene-label').textContent=bird?'FULL DISTRICT · BIRD MODE':'CANAL TRAIL · FLY MODE';
   $('turn-setting').value=experience.settings.turn;$('speed-setting').value=String(experience.settings.speed);$('quality-setting').value=experience.settings.quality;$('vignette-setting').checked=experience.settings.vignette;
-  ui?.sync();saveSettings();
+  $('bird-background-setting').value=experience.settings.birdEnvironment;
+  const available=canShowPassthrough(sessionMode,session?.environmentBlendMode);
+  $('bird-background-note').textContent=session&&!available?'Passthrough is unavailable in this session. Bird uses a fully virtual background.':supported.ar?'Bird uses your chosen background; Fly always stays fully virtual. Desktop preview stays virtual.':'Passthrough needs a compatible headset and browser. Desktop preview stays virtual.';
+  if(ui){ui.environment={available,active:passthroughActive()};ui.sync();}
+  syncEntry();saveSettings();
 }
 function setMode(mode){
   if(!ready)return;
@@ -43,6 +55,7 @@ function menuAction(id){
   else if(id==='close')ui.close();
   else if(id==='turn'){experience.settings.turn=experience.settings.turn==='smooth'?'snap':'smooth';sync();}
   else if(id==='quality'){const options=['performance','balanced','detail'];experience.settings.quality=options[(options.indexOf(experience.settings.quality)+1)%3];sync();}
+  else if(id==='environment'&&canShowPassthrough(sessionMode,session?.environmentBlendMode)){experience.settings.birdEnvironment=experience.settings.birdEnvironment==='passthrough'?'immersive':'passthrough';sync();}
   else if(id==='exit')session?.end().catch(error=>toast(error.message));
 }
 function updateDepth(){
@@ -53,30 +66,35 @@ function updateDepth(){
   if(Math.abs(lastDepthFar-far)>Math.max(1,lastDepthFar*.15)||session.renderState.depthNear!==near){session.updateRenderState({depthNear:near,depthFar:far});lastDepthFar=far;}
 }
 async function detectXR(){
-  if(!globalThis.isSecureContext){$('support-message').textContent='VR needs HTTPS, or localhost on the headset. Desktop preview is available.';return;}
-  if(!navigator.xr){$('support-message').textContent='Desktop preview · Open this HTTPS address in Meta Quest Browser to enter VR.';return;}
-  try{supported=await navigator.xr.isSessionSupported('immersive-vr');$('support-message').textContent=supported?'Headset ready · Use both Touch controllers.':'Desktop preview · Immersive VR is not available in this browser.';}catch(error){$('support-message').textContent=`VR support check failed: ${error.message}`;}
+  if(!globalThis.isSecureContext){$('support-message').textContent='XR needs HTTPS, or localhost on the headset. Desktop preview is available.';return;}
+  if(!navigator.xr){$('support-message').textContent='Desktop preview · Open this HTTPS address in Meta Quest Browser to enter XR.';return;}
+  // A failed AR probe must not mask a working VR-only device (or vice versa).
+  const checks=await Promise.allSettled(['immersive-ar','immersive-vr'].map(mode=>navigator.xr.isSessionSupported(mode)));
+  supported.ar=checks[0].status==='fulfilled'&&checks[0].value===true;
+  supported.vr=checks[1].status==='fulfilled'&&checks[1].value===true;
+  $('support-message').textContent=supported.ar?'Headset ready · Bird passthrough available · Use both Touch controllers.':supported.vr?'Headset ready · Immersive only; passthrough unavailable.':'Desktop preview · Immersive XR is not available in this browser.';
 }
-async function enterVR(){
+async function enterVR(mode=preferredSessionMode(supported)){
   if(!ready||entering||session)return;
-  if(!supported){toast('Open this HTTPS site in Meta Quest Browser, with your controllers connected.');return;}
-  entering=true;$('enter-vr').disabled=true;
+  if(!mode){toast('Open this HTTPS site in Meta Quest Browser, with your controllers connected.');return;}
+  entering=true;syncEntry();$('xr-recovery').hidden=true;
   let requested;
   try{
-    // Request immediately inside the user gesture, BEFORE any asynchronous setup.
-    requested=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:[...XR_CONFIG.requiredFeatures],optionalFeatures:[...XR_CONFIG.optionalFeatures]});
-    session=requested;
+    // AR on capable devices even for Fly: background changes stay within ONE session.
+    // Request directly from the click; do not await setup or an ended VR session first.
+    requested=await navigator.xr.requestSession(mode,{requiredFeatures:[...XR_CONFIG.requiredFeatures],optionalFeatures:[...XR_CONFIG.optionalFeatures]});
+    session=requested;sessionMode=mode;
     session.addEventListener('end',onSessionEnd);
     session.addEventListener('visibilitychange',()=>{experience.grab.reset();edges.clear();grips=new WeakMap();lastXRTime=0;});
     session.addEventListener('inputsourceschange',()=>{experience.grab.reset();edges.clear();grips=new WeakMap();});
     await renderer.gl.makeXRCompatible();
-    layer=new XRWebGLLayer(session,renderer.gl,{alpha:false,depth:true,stencil:false,antialias:true,framebufferScaleFactor:XR_CONFIG.framebufferScale});
+    layer=new XRWebGLLayer(session,renderer.gl,{alpha:mode==='immersive-ar',depth:true,stencil:false,antialias:true,framebufferScaleFactor:XR_CONFIG.framebufferScale});
     if('fixedFoveation'in layer){try{layer.fixedFoveation=XR_CONFIG.fixedFoveation;}catch{/* Capability is optional. */}}
     session.updateRenderState({baseLayer:layer,depthNear:XR_CONFIG.flyNear,depthFar:XR_CONFIG.flyFar});
     referenceSpace=await session.requestReferenceSpace('local-floor');
     referenceSpace.addEventListener('reset',()=>{pendingReset=true;experience.grab.reset();edges.clear();});
     pendingReset=true;lastXRTime=0;lastDepthFar=0;controllers=[];edges.clear();grips=new WeakMap();keys.clear();
-    document.body.classList.add('xr-active');ui.close();
+    document.body.classList.add('xr-active');ui.close();sync();
     session.requestAnimationFrame(onXRFrame);
     const rates=Array.from(session.supportedFrameRates||[]);
     if(typeof session.updateTargetFrameRate==='function'&&rates.includes(XR_CONFIG.requestedFrameRate)){
@@ -84,15 +102,18 @@ async function enterVR(){
     }
   }catch(error){
     if(requested){try{await requested.end();}catch{/* Already ended. */}}
-    session=null;referenceSpace=null;layer=null;document.body.classList.remove('xr-active');
-    toast(`Could not enter VR: ${error.message}. Use a secure, top-level page and allow immersive VR.`);
-  }finally{entering=false;$('enter-vr').disabled=!ready;$('enter-vr').innerHTML='Enter VR <span>↗</span>';}
+    session=null;sessionMode=null;referenceSpace=null;layer=null;document.body.classList.remove('xr-active');
+    const fallback=mode==='immersive-ar'&&supported.vr;
+    $('xr-recovery-message').textContent=`Could not start ${mode==='immersive-ar'?'passthrough-capable XR':'immersive VR'}: ${error.message}. ${fallback?'Retry Enter XR, or choose the immersive-only option below.':'Use a secure, top-level page and allow immersive access, then retry Enter XR.'}`;
+    $('enter-immersive-fallback').hidden=!fallback;$('xr-recovery').hidden=false;
+    // No automatic request after rejection: fallback is a new, explicit user gesture.
+    sync();
+  }finally{entering=false;syncEntry();}
 }
 function onSessionEnd(){
-  session=null;referenceSpace=null;layer=null;pendingReset=false;controllers=[];keys.clear();edges.clear();grips=new WeakMap();
+  session=null;sessionMode=null;referenceSpace=null;layer=null;pendingReset=false;controllers=[];keys.clear();edges.clear();grips=new WeakMap();
   lastXRTime=0;lastDesktopTime=0;ui.close();document.body.classList.remove('xr-active');
   desktopPitch=experience.mode==='bird'?-.18:.18;experience.reset(desktopHead());renderer.updateControllers([],false);sync();
-  $('enter-vr').disabled=!ready;$('enter-vr').innerHTML='Enter VR <span>↗</span>';
 }
 function haptic(source){try{const actuator=source?.gamepad?.hapticActuators?.[0];actuator?.pulse?.(.25,30)?.catch?.(()=>{});}catch{/* Haptics are optional. */}}
 function readSources(frame,allowActions){
@@ -144,7 +165,7 @@ function onXRFrame(time,frame){
   }else{experience.grab.reset();experience.motion=0;}
   updateDepth();
   const gl=renderer.gl,activeLayer=session.renderState.baseLayer||layer;
-  renderer.begin(activeLayer.framebuffer);
+  renderer.begin(activeLayer.framebuffer,passthroughActive());
   const model=experience.modelToTracking,headPosition=positionOf(latestHead),details=renderer.selectDetails(model,headPosition,experience.settings.quality);
   renderer.updateControllers(controllers,!!experience.grab.anchor);
   for(const view of pose.views){
@@ -178,10 +199,10 @@ function desktopFrame(time){
 }
 function bindEvents(){
   $('fly-button').addEventListener('click',()=>setMode('fly'));$('bird-button').addEventListener('click',()=>setMode('bird'));
-  $('reset-button').addEventListener('click',reset);$('enter-vr').addEventListener('click',enterVR);$('reload').addEventListener('click',()=>location.reload());
+  $('reset-button').addEventListener('click',reset);$('enter-vr').addEventListener('click',()=>enterVR());$('enter-immersive-fallback').addEventListener('click',()=>enterVR('immersive-vr'));$('reload').addEventListener('click',()=>location.reload());
   $('help-button').addEventListener('click',toggleHelp);$('close-help').addEventListener('click',toggleHelp);
   $('settings-button').addEventListener('click',()=>{const p=$('settings-panel');p.hidden=!p.hidden;$('settings-button').setAttribute('aria-expanded',String(!p.hidden));});
-  for(const [id,key]of[['turn-setting','turn'],['speed-setting','speed'],['quality-setting','quality'],['vignette-setting','vignette']])$(id).addEventListener('change',event=>{
+  for(const [id,key]of[['turn-setting','turn'],['speed-setting','speed'],['quality-setting','quality'],['vignette-setting','vignette'],['bird-background-setting','birdEnvironment']])$(id).addEventListener('change',event=>{
     if(!experience)return;experience.settings[key]=key==='speed'?Number(event.target.value):key==='vignette'?event.target.checked:event.target.value;sync();
   });
   window.addEventListener('keydown',event=>{
@@ -211,7 +232,7 @@ async function start(){
     const support=detectXR();const data=await loadDistrict(message=>$('load-message').textContent=message);manifest=data.manifest;
     renderer.upload(manifest,data.binary);experience=new Experience(manifest,storedSettings());ui=new XRUI(renderer,experience);
     experience.reset(desktopHead());await support;ready=true;sync();
-    $('loading').hidden=true;$('enter-vr').disabled=false;$('enter-vr').innerHTML=supported?'Enter VR <span>↗</span>':'Use a Quest headset <span>↗</span>';
+    $('loading').hidden=true;syncEntry();
     if(new URLSearchParams(location.search).get('mode')==='bird')setMode('bird');
     requestAnimationFrame(desktopFrame);
   }catch(error){fatal(error);}
@@ -219,6 +240,7 @@ async function start(){
 // Read-only diagnostics for development and on-device browser inspection. No user data or network logging.
 Object.defineProperty(window,'UPBXR',{value:Object.freeze({
   get snapshot(){return {ready,mode:experience?.mode,xr:!!session,sessionVisible:session?.visibilityState||null,
+    sessionMode,environmentBlendMode:session?.environmentBlendMode||null,xrSupport:{...supported},passthroughAvailable:canShowPassthrough(sessionMode,session?.environmentBlendMode),passthroughActive:passthroughActive(),
     root:experience?Array.from(experience.root):null,rig:experience?Array.from(experience.rig):null,
     modelToTracking:experience?Array.from(experience.modelToTracking):null,grabbed:!!experience?.grab.anchor,
     menuOpen:!!ui?.visible,settings:experience?{...experience.settings}:null,draw:{...renderer?.stats},

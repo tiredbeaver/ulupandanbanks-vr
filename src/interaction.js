@@ -38,7 +38,7 @@ export class TwoHandGrab {
 export class Experience {
   constructor(manifest,settings={}) {
     this.manifest=manifest;this.mode='fly';
-    this.settings={speed:8,turn:'smooth',quality:'balanced',vignette:true,...settings};
+    this.settings={speed:8,turn:'smooth',quality:'balanced',vignette:true,birdEnvironment:'passthrough',...settings};
     this.rigPosition=[0,0,0];this.rigYaw=0;this.root=identity();this.snapReady=true;this.motion=0;
     this.center=manifest.bounds.min.map((v,i)=>(v+manifest.bounds.max[i])/2);
     this.span=Math.max(manifest.bounds.max[0]-manifest.bounds.min[0],manifest.bounds.max[2]-manifest.bounds.min[2]);

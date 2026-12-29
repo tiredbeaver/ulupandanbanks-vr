@@ -76,7 +76,7 @@ export async function loadDistrict(status=()=>{}) {
 export class Renderer {
   constructor(canvas) {
     this.canvas=canvas;
-    const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',xrCompatible:true});
+    const gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,powerPreference:'high-performance',xrCompatible:true});
     if(!gl)throw Error('WebGL 2 is unavailable. Enable hardware acceleration or update the browser.');
     this.main=compile(gl,vertex,fragment);this.ui=compile(gl,uiVertex,uiFragment);this.line=compile(gl,lineVertex,lineFragment);this.vignette=compile(gl,vignetteVertex,vignetteFragment);
     this.emptyVAO=gl.createVertexArray();this.meshes=[];this.primitives={};this.stats={calls:0,triangles:0,eyes:0,detailInstances:0};
@@ -120,7 +120,19 @@ export class Renderer {
     return {vao,buffer,primitive,count:values.length/19,vertices:this.primitives[primitive].vertices};
   }
   resize(){const dpr=Math.min(globalThis.devicePixelRatio||1,1.5),w=Math.round(this.canvas.clientWidth*dpr),h=Math.round(this.canvas.clientHeight*dpr);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}return [w,h];}
-  begin(framebuffer=null){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.stats={calls:0,triangles:0,eyes:0,detailInstances:0};}
+  begin(framebuffer=null,passthrough=false){
+    const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
+    // Clear every frame: no residual transparent background on mode/session changes.
+    // Transparent black is required for the premultiplied-alpha XR compositor.
+    gl.clearColor(...(passthrough?[0,0,0,0]:[.87,.91,.89,1]));
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.stats={calls:0,triangles:0,eyes:0,detailInstances:0};
+  }
+  blend(){
+    const gl=this.gl;gl.enable(gl.BLEND);
+    // Straight-alpha shader output -> premultiplied framebuffer. In particular,
+    // never reduce destination alpha below 1 over an immersive opaque background.
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  }
   selectDetails(modelToTracking,eye,quality){
     if(quality==='performance')return [];
     const local=transformPoint(inverse(modelToTracking),eye),maxDistance=quality==='detail'?140:85,budget=quality==='detail'?65000:23000;
@@ -140,7 +152,7 @@ export class Renderer {
     for(const m of this.meshes)if(m.transparent){
       const distance=i=>{const j=i*45,p=[0,1,2].map(k=>(m.values[j+k]+m.values[j+15+k]+m.values[j+30+k])/3);return p.reduce((s,v,k)=>s+(v-localEye[k])**2,0);};
       m.order.sort((a,b)=>distance(b)-distance(a));m.order.forEach((j,i)=>m.sorted.set(m.values.subarray(j*45,j*45+45),i*45));
-      gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.sorted);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);this.drawMesh(m);
+      gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.sorted);this.blend();gl.depthMask(false);this.drawMesh(m);
     }
     gl.depthMask(true);gl.disable(gl.BLEND);
   }
@@ -155,7 +167,7 @@ export class Renderer {
     this.controllers.count=rows.length/19;gl.bindBuffer(gl.ARRAY_BUFFER,this.controllers.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(rows));
   }
   drawControllers(vp){if(!this.controllers.count)return;this.setMain(vp,identity());this.drawMesh(this.controllers);}
-  drawLines(vp,points,color=[.45,.8,.69,.8]){if(!points.length)return;const gl=this.gl,p=this.line;gl.useProgram(p.program);gl.bindVertexArray(this.lineVAO);gl.bindBuffer(gl.ARRAY_BUFFER,this.lineBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points.flat()),gl.DYNAMIC_DRAW);gl.uniformMatrix4fv(this.u(p,'uVP'),false,vp);gl.uniform4fv(this.u(p,'uColor'),color);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.LINES,0,points.length);gl.disable(gl.BLEND);this.stats.calls++;}
-  plane(vp,model,texture){const gl=this.gl,p=this.ui;gl.useProgram(p.program);gl.bindVertexArray(this.uiVAO);gl.uniformMatrix4fv(this.u(p,'uMVP'),false,multiply(vp,model));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(this.u(p,'uTexture'),0);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);gl.disable(gl.BLEND);this.stats.calls++;this.stats.triangles+=2;}
-  comfort(strength){if(strength<.01)return;const gl=this.gl,p=this.vignette;gl.useProgram(p.program);gl.bindVertexArray(this.emptyVAO);gl.uniform1f(this.u(p,'uStrength'),strength);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);this.stats.calls++;}
+  drawLines(vp,points,color=[.45,.8,.69,.8]){if(!points.length)return;const gl=this.gl,p=this.line;gl.useProgram(p.program);gl.bindVertexArray(this.lineVAO);gl.bindBuffer(gl.ARRAY_BUFFER,this.lineBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points.flat()),gl.DYNAMIC_DRAW);gl.uniformMatrix4fv(this.u(p,'uVP'),false,vp);gl.uniform4fv(this.u(p,'uColor'),color);this.blend();gl.drawArrays(gl.LINES,0,points.length);gl.disable(gl.BLEND);this.stats.calls++;}
+  plane(vp,model,texture){const gl=this.gl,p=this.ui;gl.useProgram(p.program);gl.bindVertexArray(this.uiVAO);gl.uniformMatrix4fv(this.u(p,'uMVP'),false,multiply(vp,model));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(this.u(p,'uTexture'),0);this.blend();gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);gl.disable(gl.BLEND);this.stats.calls++;this.stats.triangles+=2;}
+  comfort(strength){if(strength<.01)return;const gl=this.gl,p=this.vignette;gl.useProgram(p.program);gl.bindVertexArray(this.emptyVAO);gl.uniform1f(this.u(p,'uStrength'),strength);gl.disable(gl.DEPTH_TEST);this.blend();gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);this.stats.calls++;}
 }
